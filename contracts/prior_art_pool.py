@@ -425,6 +425,7 @@ class PriorArtPool(gl.Contract):
             element_records.append(
                 {
                     "index": idx,
+                    "attempt_id": 0,
                     "status": "UNMAPPED",
                     "anchor_text": "",
                     "pending_deadline": 0,
@@ -495,6 +496,8 @@ class PriorArtPool(gl.Contract):
             raise gl.vm.UserError(f"ELEMENT_ALREADY_{rec['status']}")
 
         clean_anchor = (anchor_text or "").strip()[:120]
+        next_attempt = int(rec.get("attempt_id", 0)) + 1
+        rec["attempt_id"] = next_attempt
         rec["status"] = "PENDING"
         rec["anchor_text"] = clean_anchor
         rec["pending_deadline"] = now + int(self.element_timeout_seconds)
@@ -504,20 +507,23 @@ class PriorArtPool(gl.Contract):
             submission_id,
             int(sub["challenge_id"]),
             element_index,
+            next_attempt,
             challenge["priority_date_iso"],
             sub["submitted_date_iso"],
             challenge["elements"][element_index],
             sub["reference_url"],
             clean_anchor,
         )
-        return f"ELEMENT_MAPPING_DISPATCHED:{submission_id}:E{element_index}"
+        return f"ELEMENT_MAPPING_DISPATCHED:{submission_id}:E{element_index}:A{next_attempt}"
 
     @gl.public.write
-    def on_element_judged(self, submission_id: int, element_index: int, result_json: str) -> str:
+    def on_element_judged(
+        self, submission_id: int, element_index: int, attempt_id: int, result_json: str
+    ) -> str:
         """
         Finality callback strictly restricted to the locked PriorArtJudge contract.
-        Enforces the All-Elements Rule (35 U.S.C. § 102) and settles the first complete
-        anticipation chart to reach consensus finality.
+        Binds every callback to the current attempt_id and ignores stale or duplicate
+        callbacks BEFORE mutating any state or balances.
         """
         caller = str(gl.message.sender_address).lower()
         if not self.judge_address or caller != self.judge_address.lower():
@@ -533,13 +539,22 @@ class PriorArtPool(gl.Contract):
         if element_index < 0 or element_index >= len(sub["elements"]):
             raise gl.vm.UserError("ELEMENT_INDEX_OUT_OF_RANGE")
 
+        rec = sub["elements"][element_index]
+        current_attempt = int(rec.get("attempt_id", 0))
+        if int(attempt_id) != current_attempt or current_attempt <= 0:
+            return (
+                f"IGNORED_STALE_ATTEMPT:{submission_id}:E{element_index}:"
+                f"GOT_{int(attempt_id)}_EXPECTED_{current_attempt}"
+            )
+        if rec["status"] != "PENDING":
+            return f"IGNORED_DUPLICATE_CALLBACK:{submission_id}:E{element_index}:STATUS_{rec['status']}"
+
         try:
             res = json.loads(result_json)
         except Exception:
             res = {"verdict": "INSUFFICIENT_EVIDENCE", "reason": "MALFORMED_RESULT"}
 
         verdict = str(res.get("verdict", "INSUFFICIENT_EVIDENCE"))
-        rec = sub["elements"][element_index]
         rec["verdict"] = verdict
         rec["pub_date_iso"] = str(res.get("pub_date_iso", ""))
         rec["source_type"] = str(res.get("source_type", ""))

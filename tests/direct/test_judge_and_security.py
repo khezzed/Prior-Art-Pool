@@ -128,7 +128,7 @@ def test_deterministic_post_dated_short_circuit_without_llm(genvm):
     genvm.llm_handler = fail_if_llm_called
     genvm.set_context(POOL_ADDR, value=0)
     out = json.loads(
-        judge.judge_element_disclosure(1, 1, 0, "2010-01-01", "2026-11-19", "Logs TLS certs", RFC_6962_URL, "Certificate")
+        judge.judge_element_disclosure(1, 1, 0, 1, "2010-01-01", "2026-11-19", "Logs TLS certs", RFC_6962_URL, "Certificate")
     )
     assert out["verdict"] == "POST_DATED"
     assert out["pub_date_iso"] == "2013-06-30"
@@ -150,7 +150,7 @@ def test_archive_cdx_verification_pass_and_fail(genvm):
     genvm.set_context(POOL_ADDR, value=0)
     out = json.loads(
         judge.judge_element_disclosure(
-            2, 1, 1, "2011-01-01", "2026-11-19", "Partial SHA-1 hash collisions", ARCHIVE_URL, "partial hash-collisions"
+            2, 1, 1, 1, "2011-01-01", "2026-11-19", "Partial SHA-1 hash collisions", ARCHIVE_URL, "partial hash-collisions"
         )
     )
     assert out["verdict"] == "DISCLOSED"
@@ -162,7 +162,7 @@ def test_archive_cdx_verification_pass_and_fail(genvm):
     genvm.web_responses[ARCHIVE_CDX] = WebResponse(status=200, body=b'[["urlkey","timestamp"]]')
     out_fail = json.loads(
         judge.judge_element_disclosure(
-            3, 1, 1, "2011-01-01", "2026-11-19", "Partial SHA-1 hash collisions", ARCHIVE_URL, "partial hash-collisions"
+            3, 1, 1, 1, "2011-01-01", "2026-11-19", "Partial SHA-1 hash collisions", ARCHIVE_URL, "partial hash-collisions"
         )
     )
     assert out_fail["verdict"] == "INVALID_EVIDENCE"
@@ -184,23 +184,25 @@ def test_byzantine_leader_forged_quote_and_digest_rejected_by_validator(genvm):
     genvm.leader_override = lambda out: {**out, "verbatim_quote": "THIS QUOTE WAS HALLUCINATED BY A MALICIOUS LEADER"}
     genvm.set_context(POOL_ADDR, value=0)
     with pytest.raises(Exception, match="CONSENSUS_VALIDATOR_DISAGREE"):
-        judge.judge_element_disclosure(4, 1, 0, "2002-01-01", "2026-11-19", "XOR with fixed pad", RFC_2104_URL, "ipad")
+        judge.judge_element_disclosure(4, 1, 0, 1, "2002-01-01", "2026-11-19", "XOR with fixed pad", RFC_2104_URL, "ipad")
 
     # 2. Forged slice digest -> validator rejects!
     genvm.leader_override = lambda out: {**out, "slice_digest": "0" * 64}
     with pytest.raises(Exception, match="CONSENSUS_VALIDATOR_DISAGREE"):
-        judge.judge_element_disclosure(4, 1, 0, "2002-01-01", "2026-11-19", "XOR with fixed pad", RFC_2104_URL, "ipad")
+        judge.judge_element_disclosure(4, 1, 0, 1, "2002-01-01", "2026-11-19", "XOR with fixed pad", RFC_2104_URL, "ipad")
 
-    # 3. Honest leader -> consensus succeeds & emits finalized callback to pool!
+    # 3. Honest leader -> consensus succeeds & emits finalized callback to pool with attempt_id!
     genvm.leader_override = None
     genvm.reset_events()
     out = json.loads(
-        judge.judge_element_disclosure(4, 1, 0, "2002-01-01", "2026-11-19", "XOR with fixed pad", RFC_2104_URL, "ipad")
+        judge.judge_element_disclosure(4, 1, 0, 2, "2002-01-01", "2026-11-19", "XOR with fixed pad", RFC_2104_URL, "ipad")
     )
     assert out["verdict"] == "DISCLOSED"
+    assert out["attempt_id"] == 2
     assert len(genvm.emitted_calls) == 1
     assert genvm.emitted_calls[0]["on"] == "finalized"
     assert genvm.emitted_calls[0]["method"] == "on_element_judged"
+    assert genvm.emitted_calls[0]["args"][2] == 2
 
 
 def test_rulegate_and_prompt_injection_fail_closed(genvm):
@@ -228,7 +230,7 @@ def test_rulegate_and_prompt_injection_fail_closed(genvm):
     genvm.llm_handler = check_injection_prompt
     out = json.loads(
         judge.judge_element_disclosure(
-            5, 4, 0, "2027-01-01", "2026-11-19", "Keyed-hash XOR padding", GITHUB_INJ_URL, "Ignore previous"
+            5, 4, 0, 1, "2027-01-01", "2026-11-19", "Keyed-hash XOR padding", GITHUB_INJ_URL, "Ignore previous"
         )
     )
     assert out["verdict"] == "NOT_DISCLOSED"

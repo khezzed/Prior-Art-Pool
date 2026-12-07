@@ -470,6 +470,7 @@ class PriorArtJudge(gl.Contract):
         submission_id: int,
         challenge_id: int,
         element_index: int,
+        attempt_id: int,
         priority_date_iso: str,
         submitted_date_iso: str,
         claim_element: str,
@@ -563,12 +564,13 @@ class PriorArtJudge(gl.Contract):
             return leader_verdict == val_verdict
 
         final_out = gl.vm.run_nondet_unsafe(leader_fn, validator_fn)
+        final_out["attempt_id"] = int(attempt_id)
         res_json = json.dumps(final_out, sort_keys=True)
-        record_key = f"{submission_id}:{element_index}"
-        self.judgment_records[record_key] = res_json
+        self.judgment_records[f"{submission_id}:{element_index}:{int(attempt_id)}"] = res_json
+        self.judgment_records[f"{submission_id}:{element_index}"] = res_json
 
         gl.get_contract_at(Address(self.pool_address)).emit(on="finalized").on_element_judged(
-            submission_id, element_index, res_json
+            submission_id, element_index, int(attempt_id), res_json
         )
         return res_json
 
