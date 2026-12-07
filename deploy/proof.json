@@ -46,7 +46,7 @@
     "rfc_2104": {
       "txHash": "0xfe6f25358ea07177279401c936767d32bf64b85fc5cdb91f16cef6956322cf07",
       "url": "https://www.rfc-editor.org/rfc/rfc2104.txt",
-      "note": "IETF RFC 2104 (HMAC, Feb 1997) — Positive prior-art source",
+      "note": "IETF RFC 2104 (HMAC, Feb 1997) \u2014 Positive prior-art source",
       "finalized": true,
       "statusName": "FINALIZED",
       "resultName": "MAJORITY_AGREE",
@@ -63,7 +63,7 @@
     "rfc_6962": {
       "txHash": "0x46e61169f95ce6d5cebc720a81fa0d31edf48fe4dff749f4f728bfa6ffafb909",
       "url": "https://www.rfc-editor.org/rfc/rfc6962.txt",
-      "note": "IETF RFC 6962 (Certificate Transparency, Jun 2013) — Post-dated chronology test",
+      "note": "IETF RFC 6962 (Certificate Transparency, Jun 2013) \u2014 Post-dated chronology test",
       "finalized": true,
       "statusName": "FINALIZED",
       "resultName": "MAJORITY_AGREE",
@@ -80,7 +80,7 @@
     "wiki_merkle_2009": {
       "txHash": "0xc63685f16db7dd864575e76b7088f71236d33ab60a28ee5887022848f547c09f",
       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=timestamp|content&format=json&revids=333954216",
-      "note": "Wikipedia permanent revision 333954216 (Merkle tree, 2009-12-25) — Partial disclosure test",
+      "note": "Wikipedia permanent revision 333954216 (Merkle tree, 2009-12-25) \u2014 Partial disclosure test",
       "finalized": true,
       "statusName": "FINALIZED",
       "resultName": "MAJORITY_AGREE",
@@ -308,7 +308,7 @@
         "0xc1f33fd454d94def4f3263668b86a004ce128a5b": true
       },
       "vetting_result": {
-        "reason": "Both elements specify concrete, measurable cryptographic mechanisms—fixed padding constants XORed with a block-sized key and a nested two-pass hash MAC—objectively verifiable in technical literature.",
+        "reason": "Both elements specify concrete, measurable cryptographic mechanisms\u2014fixed padding constants XORed with a block-sized key and a nested two-pass hash MAC\u2014objectively verifiable in technical literature.",
         "rules_digest": "567dade99772630cb6754844a37d6375e30f1315edd4a0f795bbc733dd24784f",
         "verdict": "ACCEPTED"
       },
@@ -481,7 +481,7 @@
       "id": 5,
       "challenge_id": 3,
       "researcher": "0xb1813aac885a978c520521a790a4d32ddc540d00",
-      "reference_title": "IETF RFC 9162: Certificate Transparency v2.0 (Dec 2021 — Post-Dated)",
+      "reference_title": "IETF RFC 9162: Certificate Transparency v2.0 (Dec 2021 \u2014 Post-Dated)",
       "reference_url": "https://www.rfc-editor.org/rfc/rfc9162.txt",
       "submitted_at": 1795161814,
       "submitted_date_iso": "2026-11-20",
@@ -521,7 +521,7 @@
       "id": 6,
       "challenge_id": 4,
       "researcher": "0xb1813aac885a978c520521a790a4d32ddc540d00",
-      "reference_title": "Wikipedia: Prompt injection rev 1289403591 (2025-05-08 — Adversarial Injection Excerpt)",
+      "reference_title": "Wikipedia: Prompt injection rev 1289403591 (2025-05-08 \u2014 Adversarial Injection Excerpt)",
       "reference_url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=timestamp|content&format=json&revids=1289403591",
       "submitted_at": 1795162142,
       "submitted_date_iso": "2026-11-20",
@@ -1095,5 +1095,67 @@
       "appealWindowTimestamp": 1795162432,
       "eoaBalanceDeltaWei": "48"
     }
-  ]
+  ],
+  "v3_attempt_binding_fix": {
+    "generated_at_utc": "2026-12-07T20:30:22.493086+00:00",
+    "deployed_commit_sha": "d15a0bd1e847ee876476b0b8dcc91e5e34878cf8",
+    "pool_address": "0xAC52581FA05E474558286914f568e52A304A45FA",
+    "judge_address": "0xF7f2d9945782b34f60E14a4DA0b834E28CA6FD03",
+    "code_parity": {
+      "pool": {
+        "file": "contracts/prior_art_pool.py",
+        "address": "0xAC52581FA05E474558286914f568e52A304A45FA",
+        "bytes": 36184,
+        "onchain_sha256": "0418d85a6b1de55854a604de71bf2b50437992820b963c0447febc39c9636b9b",
+        "exact_match": true
+      },
+      "judge": {
+        "file": "contracts/prior_art_judge.py",
+        "address": "0xF7f2d9945782b34f60E14a4DA0b834E28CA6FD03",
+        "bytes": 23920,
+        "onchain_sha256": "a69e4cc0ae32a1b61b9806345dfeefda40d4b8957c0bd28291b7c3c23acffcb5",
+        "exact_match": true
+      }
+    },
+    "transactions": [
+      {
+        "label": "deploy_prior_art_pool_v3",
+        "tx_hash": "0x89b6621bad5aab3de3439b99a937b1ea10e54669c0da27018d409212d849f588",
+        "explorer_url": "https://explorer-studio.genlayer.com/transactions/0x89b6621bad5aab3de3439b99a937b1ea10e54669c0da27018d409212d849f588",
+        "contract_address": "0xAC52581FA05E474558286914f568e52A304A45FA",
+        "votes": {
+          "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+          "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+          "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+          "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle",
+          "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+        }
+      },
+      {
+        "label": "deploy_prior_art_judge_v3",
+        "tx_hash": "0xe6e34d0262179fcaefd4f5560bd91dbd86a2d637018f1c7e94b2440f939a9d77",
+        "explorer_url": "https://explorer-studio.genlayer.com/transactions/0xe6e34d0262179fcaefd4f5560bd91dbd86a2d637018f1c7e94b2440f939a9d77",
+        "contract_address": "0xF7f2d9945782b34f60E14a4DA0b834E28CA6FD03",
+        "votes": {
+          "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+          "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+          "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+          "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+          "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+        }
+      },
+      {
+        "label": "lock_set_judge",
+        "tx_hash": "0x7a1d5295ac0f161164ff55936eaaa6f0d1705832c8330fd0520b5317e82e24e7",
+        "explorer_url": "https://explorer-studio.genlayer.com/transactions/0x7a1d5295ac0f161164ff55936eaaa6f0d1705832c8330fd0520b5317e82e24e7",
+        "votes": {
+          "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+          "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+          "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+          "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+          "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+        }
+      }
+    ]
+  }
 }
